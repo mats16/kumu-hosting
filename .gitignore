@@ -1,0 +1,10 @@
+node_modules/
+vendor/
+dist/
+.wrangler/
+.dev.vars
+.env
+coverage/
+src/generated/
+worker-configuration.d.ts
+*.log

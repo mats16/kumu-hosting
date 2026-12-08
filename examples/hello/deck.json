@@ -1,0 +1,7 @@
+{
+  "apiVersion": "slides/v1",
+  "kind": "deck",
+  "name": "Hello, kumu hosting",
+  "theme_name": "white",
+  "pages": ["01-cover.json", "02-code.json"]
+}

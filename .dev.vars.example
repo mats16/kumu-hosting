@@ -1,0 +1,6 @@
+BETTER_AUTH_SECRET=
+# ローカルのメール / パスワード登録を許可する場合のみ true
+ALLOW_EMAIL_SIGNUP=true
+# 本番ログインは GitHub OAuth。callback: https://<domain>/api/auth/callback/github
+# GITHUB_CLIENT_ID=
+# GITHUB_CLIENT_SECRET=
