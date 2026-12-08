@@ -1,0 +1,8 @@
+{
+  "apiVersion": "slides/v1",
+  "kind": "page",
+  "type": "cover",
+  "kicker": "KUMU HOSTING",
+  "title": "スライドを、ひとつの URL に。",
+  "subtitle": "JSON でつくる。MCP で公開する。"
+}

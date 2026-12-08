@@ -1,0 +1,33 @@
+import { build } from 'esbuild';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import lock from '../kumu.lock.json' with { type: 'json' };
+
+for (const dir of ['dist/public/assets', 'dist/public/cli', 'dist/cli-package', 'src/generated']) mkdirSync(dir, { recursive: true });
+const hash = bytes => createHash('sha256').update(bytes).digest('hex').slice(0, 16);
+const emit = async (entry, prefix) => {
+  const result = await build({ entryPoints: [entry], bundle: true, format: 'esm', platform: 'browser', target: 'es2022', minify: true, write: false, legalComments: 'inline' });
+  const code = result.outputFiles[0].contents;
+  const path = `${prefix}-${hash(code)}.js`;
+  writeFileSync(`dist/public${path}`, code);
+  return path;
+};
+const viewer = await emit('src/web/viewer-entry.ts', `/assets/kumu-viewer-${lock.commit}`);
+const app = await emit('src/web/app.ts', '/assets/app');
+const style = readFileSync('src/web/style.css');
+const css = `/assets/style-${hash(style)}.css`;
+writeFileSync(`dist/public${css}`, style);
+const cliBuild = await build({ entryPoints: ['packages/cli/src/index.ts'], bundle: true, format: 'esm', platform: 'node', target: 'node24', minify: true, write: false, legalComments: 'inline' });
+const cliCode = cliBuild.outputFiles[0].contents;
+writeFileSync('dist/cli-package/index.mjs', cliCode, { mode: 0o755 });
+writeFileSync('dist/cli-package/package.json', JSON.stringify({ name: '@mats16/kumu-host', version: `0.1.0-${lock.commit.slice(0, 12)}.${hash(cliCode)}`, type: 'module', bin: { 'kumu-host': 'index.mjs' }, engines: { node: '>=24' }, files: ['index.mjs', 'LICENSE', 'THIRD_PARTY_LICENSES.md'], license: 'MIT' }, null, 2));
+copyFileSync('LICENSE', 'dist/cli-package/LICENSE');
+copyFileSync('vendor/kumu/dist/npm/THIRD_PARTY_LICENSES.md', 'dist/cli-package/THIRD_PARTY_LICENSES.md');
+copyFileSync('vendor/kumu/dist/npm/THIRD_PARTY_LICENSES.md', 'dist/public/assets/THIRD_PARTY_LICENSES.md');
+const packed = JSON.parse(execFileSync('npm', ['pack', '--json', '--pack-destination', '../public/cli'], { cwd: 'dist/cli-package', encoding: 'utf8' }))[0];
+const cli = `/cli/kumu-host-${lock.commit}-${hash(cliCode)}.tgz`;
+renameSync(`dist/public/cli/${packed.filename}`, `dist/public${cli}`);
+const manifest = { kumuCommit: lock.commit, viewer, app, css, cli };
+writeFileSync('src/generated/assets.json', `${JSON.stringify(manifest, null, 2)}\n`);
+console.log(JSON.stringify(manifest, null, 2));

@@ -1,0 +1,44 @@
+{
+  "name": "kumu-hosting",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "setup": "node scripts/prepare-kumu.mjs && npm install",
+    "build": "node scripts/build.mjs",
+    "dev": "npm run build && wrangler dev",
+    "types": "wrangler types",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.web.json",
+    "test": "vitest run",
+    "test:smoke": "npm run build && node scripts/smoke-local.mjs",
+    "check": "npm run build && npm run typecheck && npm test && wrangler deploy --dry-run",
+    "db:migrate": "wrangler d1 migrations apply kumu-hosting --local",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "@better-auth/api-key": "1.7.29",
+    "@better-auth/core": "1.7.29",
+    "@better-auth/oauth-provider": "1.7.29",
+    "@better-auth/utils": "0.5.1",
+    "@cfworker/json-schema": "^4.1.8",
+    "@mats16/kumu": "file:vendor/kumu/dist/npm",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "better-auth": "1.7.29",
+    "better-call": "1.4.6",
+    "drizzle-orm": "^0.45.1",
+    "hono": "^4.11.0",
+    "jose": "^6.2.3",
+    "zod": "^4.6.6"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.3",
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.0",
+    "vitest": "~4.1.0",
+    "wrangler": "^4.0.0"
+  }
+}

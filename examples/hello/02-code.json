@@ -1,0 +1,7 @@
+{
+  "apiVersion": "slides/v1",
+  "kind": "page",
+  "kicker": "WRITE ONCE",
+  "title": "必要なファイルだけを届ける",
+  "body": [{ "type": "code", "src": "example.sql" }]
+}
